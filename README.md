@@ -42,7 +42,9 @@ Night mode follows the device until someone presses the button.
 
 The words, the light table and the expiry date are in `sitio.json`, under `acerca` and `dorso`. The photo count, the lot number and the barcode are made by the build. The barcode reads the site address.
 
-## The roll
+## The rolls
+
+`sitio.json` holds two rolls under `rollos`: colour from 100, black and white from 200. Each one opens on its own strip of film. A new folder joins the first roll. To put it in the second, list it there.
 
 A photo opens on a strip of film. It runs sideways on wide screens and up and down on phones. Arrows, wheel, swipe or a click on the next frame move it. The widest zoom (W) is the contact sheet.
 

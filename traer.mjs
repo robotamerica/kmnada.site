@@ -10,7 +10,7 @@ const huella = async f => {
 }
 const distancia = (a, b) => a.reduce((s, v, k) => s + Math.abs(v - b[k]), 0) / a.length
 let faltan = 0
-const { carpetas } = JSON.parse(await readFile('sitio.json', 'utf8'))
+const carpetas = JSON.parse(await readFile('sitio.json', 'utf8')).rollos.flatMap(r => r.carpetas)
 
 for (const { dir } of carpetas) {
   const r = await fetch(`${origen}/${dir}`)

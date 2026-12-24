@@ -1,6 +1,6 @@
 const $ = s => document.querySelector(s)
 const hoja = $('#hoja'), z = $('#z'), visor = $('#visor'), mesa = $('#mesa'), cinta = $('#cinta')
-const fotos = [...hoja.querySelectorAll('.f')], fichas = [...hoja.querySelectorAll('.ficha')]
+const fotos = [...hoja.querySelectorAll('.f')], fichas = [...hoja.querySelectorAll('.ficha,.caja')]
 const quieto = matchMedia('(prefers-reduced-motion:reduce)')
 let actual = -1, reloj = 0, destino = null
 
@@ -12,13 +12,19 @@ for (const img of hoja.querySelectorAll('img')) {
   img.complete && img.naturalWidth ? lista() : img.addEventListener('load', lista, { once: true })
 }
 
-const barra = $('#barra'), aspectos = fotos.reduce((s, f) => s + parseFloat(f.style.getPropertyValue('--a')), fichas.length)
+const barra = $('#barra'), aspectos = fotos.reduce((s, f) => s + parseFloat(f.style.getPropertyValue('--a')), hoja.querySelectorAll('.ficha').length)
 const caber = extra => {
   const W = document.documentElement.clientWidth, H = innerHeight - barra.offsetHeight
   let h = Math.sqrt(W * H / aspectos)
   for (let k = 0; k < 60; k++) {
     let x = 0, alto = 0
     for (const el of hoja.children) {
+      if (el.matches('.fin,.caja')) {
+        if (x) alto += h + extra
+        x = 0
+        if (el.matches('.caja')) alto += 56
+        continue
+      }
       const w = h * (el.classList.contains('f') ? parseFloat(el.style.getPropertyValue('--a')) : 1)
       if (x + w > W) { alto += h * W / x + extra; x = 0 }
       x += w
@@ -84,8 +90,10 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { if (
 addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ubicar) } }, { passive: true })
 ubicar()
 
+const inicio = i => fotos.findIndex(f => f.dataset.r === fotos[i].dataset.r)
+const largo = i => fotos.filter(f => f.dataset.r === fotos[i].dataset.r).length
 const tomas = fotos.map((f, i) => {
-  const d = f.dataset, n = +d.n.slice(-4), chica = f.querySelector('img'), el = document.createElement('figure'), img = new Image()
+  const d = f.dataset, n = i - inicio(i) + 1, chica = f.querySelector('img'), el = document.createElement('figure'), img = new Image()
   el.className = 'toma'
   el.style.setProperty('--a', f.style.getPropertyValue('--a'))
   el.dataset.n = `${n}     \u25b8 ${n}A`
@@ -102,8 +110,9 @@ const razones = tomas.map(t => parseFloat(t.style.getPropertyValue('--a')))
 const vertical = () => mesa.dataset.eje === 'y'
 const medir = () => {
   const W = mesa.clientWidth, H = mesa.clientHeight, y = W < H * 1.05
+  const a = inicio(actual), suyas = razones.slice(a, a + largo(actual))
   const banda = Math.round(Math.max(26, Math.min(62, Math.min(W, H) * .078)))
-  const lado = y ? Math.min(W - banda * 2, H * .94 * Math.min(...razones)) : Math.min(H - banda * 2 - 12, W * .95 / Math.max(...razones))
+  const lado = y ? Math.min(W - banda * 2, H * .94 * Math.min(...suyas)) : Math.min(H - banda * 2 - 12, W * .95 / Math.max(...suyas))
   mesa.dataset.eje = y ? 'y' : 'x'
   for (const [k, v] of [['--banda', banda], ['--paso', Math.round(banda * .72)], ['--lado-foto', Math.floor(lado)], ['--orilla', Math.round((y ? H : W) / 2)]]) mesa.style.setProperty(k, v + 'px')
 }
@@ -126,21 +135,23 @@ const poner = i => {
   actual = i
   const d = fotos[i].dataset
   $('#num').textContent = d.n
-  $('#tit').textContent = d.t ?? hoja.querySelector(`.ficha[data-c="${d.c}"] .nom`).textContent
+  $('#tit').textContent = d.t ?? hoja.querySelector(`h2[data-c="${d.c}"] .nom`).textContent
   $('#cam').textContent = d.x ?? ''
   history.replaceState(null, '', `#/${d.c}/${d.i}`)
   tomas.forEach((t, k) => { t.classList.toggle('si', k === i); t.setAttribute('aria-hidden', k !== i) })
-  for (const n of [0, 1, -1]) if (tomas[i + n]) enfocar(i + n)
+  for (const n of [0, 1, -1]) if (tomas[i + n]?.isConnected) enfocar(i + n)
 }
 const mostrar = i => {
-  i = (i + fotos.length) % fotos.length
-  const abierto = visor.open, lejos = Math.abs(i - actual) > 3
+  const r = fotos[i]?.dataset.r, abierto = visor.open && r === cinta.dataset.r, lejos = Math.abs(i - actual) > 3
   if (!abierto) {
-    if (!cinta.children.length) {
-      tomas.forEach((t, k) => { t.firstChild.src = fotos[k].querySelector('img').src })
-      cinta.append(...tomas)
+    actual = i
+    if (cinta.dataset.r !== r) {
+      const n = inicio(i)
+      tomas.forEach((t, k) => { t.firstChild.src ||= fotos[k].querySelector('img').src })
+      cinta.dataset.r = r
+      cinta.replaceChildren(...tomas.slice(n, n + largo(i)))
     }
-    visor.showModal()
+    if (!visor.open) visor.showModal()
     medir()
   }
   poner(i)
@@ -156,6 +167,7 @@ mesa.addEventListener('scroll', () => {
     const y = vertical(), c = y ? mesa.scrollTop + mesa.clientHeight / 2 : mesa.scrollLeft + mesa.clientWidth / 2
     let mejor = actual, d = Infinity
     tomas.forEach((t, k) => {
+      if (!t.isConnected) return
       const n = Math.abs((y ? t.offsetTop + t.offsetHeight / 2 : t.offsetLeft + t.offsetWidth / 2) - c)
       if (n < d) { d = n; mejor = k }
     })
@@ -173,13 +185,17 @@ mesa.addEventListener('wheel', e => {
   rueda = e.timeStamp
   mover(Math.sign(e.deltaY))
 }, { passive: false })
+const vecina = n => {
+  const a = inicio(actual), l = largo(actual)
+  return a + (actual - a + n + l) % l
+}
 const parar = () => { clearInterval(reloj); reloj = 0; $('#pase').setAttribute('aria-pressed', false) }
 const pasar = () => {
   if (reloj) return parar()
-  reloj = setInterval(() => mostrar(actual + 1), 4000)
+  reloj = setInterval(() => mostrar(vecina(1)), 4000)
   $('#pase').setAttribute('aria-pressed', true)
 }
-const mover = n => { if (reloj) parar(); mostrar(actual + n) }
+const mover = n => { if (reloj) parar(); mostrar(vecina(n)) }
 
 hoja.addEventListener('click', e => {
   const f = e.target.closest('.f')

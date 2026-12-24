@@ -27,17 +27,17 @@ const datos = meta => {
   return { titulo: xmpTexto(xmp, 'title'), texto: xmpTexto(xmp, 'description'), camara, fecha, gps }
 }
 
-const conocidas = new Set(conf.carpetas.map(c => c.dir))
+const conocidas = new Set(conf.rollos.flatMap(r => r.carpetas.map(c => c.dir)))
 for (const d of (await readdir('fotos', { withFileTypes: true })).filter(d => d.isDirectory() && !conocidas.has(d.name)))
-  conf.carpetas.push({ dir: d.name, nombre: d.name.replace(/[-_]+/g, ' ') })
+  conf.rollos[0].carpetas.push({ dir: d.name, nombre: d.name.replace(/[-_]+/g, ' ') })
 
 const carpetas = [], conGps = []
-for (const [k, c] of conf.carpetas.entries()) {
+for (const [r, k, c] of conf.rollos.flatMap((r, j) => r.carpetas.map((c, k) => [j, k, c]))) {
   const dir = path.join('fotos', c.dir)
   if (!existsSync(dir)) continue
   const archivos = (await readdir(dir)).filter(f => /\.(jpe?g|png|tiff?|webp|avif)$/i.test(f)).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
   if (!archivos.length) continue
-  const num = conf.primera + k, fotos = [], vistos = new Set()
+  const num = conf.rollos[r].primera + k, fotos = [], vistos = new Set()
   for (const [j, archivo] of archivos.entries()) {
     const origen = path.join(dir, archivo), meta = await sharp(origen).metadata(), d = datos(meta)
     if (d.gps) conGps.push(origen)
@@ -47,7 +47,7 @@ for (const [k, c] of conf.carpetas.entries()) {
     const giro = (meta.orientation ?? 1) > 4
     fotos.push({ ...d, origen, id, cuadro: `${num}-${String(j + 1).padStart(4, '0')}`, w: giro ? meta.height : meta.width, h: giro ? meta.width : meta.height })
   }
-  carpetas.push({ ...c, id: slug(c.dir), num, fotos })
+  carpetas.push({ ...c, id: slug(c.dir), num, r, fotos })
 }
 
 if (conGps.length) {
@@ -75,13 +75,15 @@ const pixeles = async f => {
 
 let hoja = '', total = 0
 for (const c of carpetas) {
-  hoja += `<h2 class="ficha" id="${c.id}" data-c="${c.id}"><span class="num">${c.num}</span><span class="nom">${esc(c.nombre)}</span><span class="cta">${c.fotos.length} fotos</span></h2>\n`
+  const caja = conf.rollos[c.r].caja
+  if (caja && !carpetas.some(o => o.r === c.r && o.num < c.num)) hoja += `<i class="fin"></i>\n<h2 class="caja" id="${c.id}" data-c="${c.id}"><span class="nom"><b>${esc(caja[0])}</b> <span>${esc(caja[1])}</span></span> <span class="cta"><span class="num">${c.num}</span> <span>${c.fotos.length} fotos</span></span></h2>\n`
+  else hoja += `<h2 class="ficha" id="${c.id}" data-c="${c.id}"><span class="num">${c.num}</span><span class="nom">${esc(c.nombre)}</span><span class="cta">${c.fotos.length} fotos</span></h2>\n`
   for (const f of c.fotos) {
     await Promise.all([hacer(f, c.id, 'm', 900, 76), hacer(f, c.id, 'g', 2400, 82)])
     total++
     const alt = f.texto || f.titulo || `${c.nombre}, foto ${f.cuadro.slice(-4).replace(/^0+/, '')}`
     const extra = [['t', f.titulo || f.texto], ['x', f.camara], ['f', f.fecha]].filter(([, v]) => v).map(([n, v]) => ` data-${n}="${esc(v)}"`).join('')
-    hoja += `<a class="f" href="g/${c.id}/${f.id}.webp" data-c="${c.id}" data-i="${f.id}" data-n="${f.cuadro}"${extra} style="--a:${(f.w / f.h).toFixed(4)};background-image:url(${await pixeles(f)})"><img src="m/${c.id}/${f.id}.webp" width="${f.w}" height="${f.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>\n`
+    hoja += `<a class="f" href="g/${c.id}/${f.id}.webp" data-r="${c.r + 1}" data-c="${c.id}" data-i="${f.id}" data-n="${f.cuadro}"${extra} style="--a:${(f.w / f.h).toFixed(4)};background-image:url(${await pixeles(f)})"><img src="m/${c.id}/${f.id}.webp" width="${f.w}" height="${f.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>\n`
   }
 }
 
@@ -103,7 +105,8 @@ const pon = {
   carpetas: carpetas.map(c => `<a href="#${c.id}" data-c="${c.id}"><span>${c.num}</span> ${esc(c.nombre)}</a>`).join(''),
   es: conf.acerca.es.map(p => `<p>${esc(p)}</p>`).join(''), en: conf.acerca.en.map(p => `<p>${esc(p)}</p>`).join(''),
   guia: esc(D.guia), pelicula: esc(D.pelicula), caduca: esc(D.caduca), barras: barras(sitioCorto), corto: esc(sitioCorto),
-  lote: `${carpetas[0].num}-${carpetas.at(-1).num}`,
+  lote: [...new Set(carpetas.map(c => conf.rollos[c.r].primera))].join(' y '),
+  rollos: `${new Set(carpetas.map(c => c.r)).size} rollos`,
   luz: D.luz.map(([i, n, f]) => `<tr><td><svg aria-hidden="true"><use href="#i-${i}"/></svg></td><th scope="row">${esc(n)}</th><td>${esc(f)}</td></tr>`).join(''),
   avisos: D.avisos.map(a => `<li>${esc(a)}</li>`).join(''),
   enlaces: conf.enlaces.map(e => `<a href="${e.url}">${esc(e.nombre)}</a>`).join('')

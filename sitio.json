@@ -2,14 +2,17 @@
   "titulo": "km.nada",
   "descripcion": "Fotos de la vida diaria y la clase trabajadora, arquitectura, rótulos fantasma y espectaculares vacíos.",
   "url": "https://kmnada.site",
-  "primera": 100,
-  "carpetas": [
-    {"dir": "las-calles", "nombre": "las calles"},
-    {"dir": "los-mercados", "nombre": "los mercados"},
-    {"dir": "bloques-en-blanco-y-negro", "nombre": "bloques en blanco y negro"},
-    {"dir": "en-rollo", "nombre": "en rollo"},
-    {"dir": "las-fiestas", "nombre": "las fiestas"},
-    {"dir": "anuncios-de-lo-que-vendra", "nombre": "anuncios de lo que vendrá"}
+  "rollos": [
+    {"primera": 100, "carpetas": [
+      {"dir": "las-calles", "nombre": "las calles"},
+      {"dir": "los-mercados", "nombre": "los mercados"},
+      {"dir": "en-rollo", "nombre": "en rollo"},
+      {"dir": "las-fiestas", "nombre": "las fiestas"},
+      {"dir": "anuncios-de-lo-que-vendra", "nombre": "anuncios de lo que vendrá"}
+    ]},
+    {"primera": 200, "caja": ["bloques", "en blanco y negro"], "carpetas": [
+      {"dir": "bloques-en-blanco-y-negro", "nombre": "bloques en blanco y negro"}
+    ]}
   ],
   "acerca": {
     "es": ["Documento la vida diaria, sobre todo la de la clase trabajadora.", "También fotografío arquitectura, rótulos fantasma y espectaculares vacíos.", "Sigue mis otras pasiones en el jardín, en el enlace de abajo."],
