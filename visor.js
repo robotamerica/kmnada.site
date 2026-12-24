@@ -44,11 +44,11 @@ const centro = () => {
 const zoom = (n, ancla) => {
   n = Math.max(0, Math.min(5, n))
   const dentro = hoja.getBoundingClientRect().top < innerHeight * .35
-  ancla ??= dentro ? centro() : null
+  if (ancla === undefined && dentro) ancla = centro()
   hoja.dataset.z = n
   z.value = n
   guardar('zoom', n)
-  requestAnimationFrame(ubicar)
+  requestAnimationFrame(() => ubicar())
   if (ancla && n < 2 && hoja.offsetHeight < innerHeight * 1.2) hoja.scrollIntoView()
   else if (ancla) ancla.scrollIntoView({ block: 'center' })
 }
@@ -74,7 +74,8 @@ const ubicar = () => {
   const arriba = hoja.getBoundingClientRect().top > barra.offsetHeight + 40
   document.body.classList.toggle('arriba', arriba)
   if (!arriba && hoja.dataset.z > 1) for (const f of fichas) if (f.getBoundingClientRect().top < innerHeight * .5) c = f
-  donde.textContent = c ? `${c.querySelector('.num').textContent} ${c.querySelector('.nom').textContent}` : `${fotos.length} fotos`
+  donde.textContent = c ? c.querySelector('.num').textContent : `${fotos.length} fotos`
+  if (c) donde.append(Object.assign(document.createElement('i'), { textContent: ` ${c.querySelector('.nom').textContent}` }))
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { if (!leer('luz')) ponerLuz(e.matches) })
 addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ubicar) } }, { passive: true })
