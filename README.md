@@ -40,7 +40,7 @@ Night mode follows the device until someone presses the button.
 
 ## The back of the box
 
-The words, the light table and the expiry date are in `sitio.json`, under `acerca` and `dorso`. The photo count, the lot number and the barcode are made by the build. The barcode reads the site address.
+The words, the list of photo styles and the expiry date are in `sitio.json`, under `acerca` and `dorso`. The photo count, the lot number and the barcode are made by the build. The barcode reads the site address.
 
 ## The rolls
 
@@ -59,3 +59,13 @@ git clone https://github.com/robotamerica/kmnada.site ~/kmnada.site && ~/kmnada.
 ```
 
 Then, in a new terminal, `fotos` lists the albums and the commands: `agregar`, `cambiar`, `mover`, `quitar`, `abrir`, `ver`, `publicar`. It resizes to 2400 px and removes the location. Nothing goes online until `fotos publicar`.
+
+## El correo
+
+El enlace "contacto" abre un correo nuevo. La dirección va codificada en `sitio.json` (`correo`), para que no la lean los robots. Para cambiarla:
+
+```zsh
+printf '%s' 'tu@correo.com' | base64
+```
+
+Pega el resultado en `correo` y publica.

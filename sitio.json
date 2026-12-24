@@ -21,9 +21,9 @@
     "en": ["I document everyday life, with a focus on the working class.", "I also photograph architecture, ghost signs and empty billboards.", "Follow my other passions in the garden linked below."]
   },
   "dorso": {
-    "guia": "¿Cómo está la luz?",
-    "pelicula": "Película 400, a 1/500",
-    "luz": [["sol", "sol", "f/16"], ["bruma", "sol con nubes", "f/11"], ["nube", "nublado", "f/8"], ["sombra", "sombra", "f/4"], ["luna", "noche", "suerte"]],
+    "guia": "¿Qué foto quieres?",
+    "tipo": "Fotografía digital",
+    "estilos": [["calle", "calle", "vida diaria"], ["fiestas", "fiestas", "todo el pueblo"], ["retratos", "retratos", "tal como eres"], ["arquitectura", "arquitectura", "muros y rótulos"], ["lo-fi", "lo-fi", "con grano"]],
     "caduca": "12 1999",
     "avisos": ["Hecho en México."]
   },
@@ -31,6 +31,6 @@
     {"nombre": "instagram", "url": "https://www.instagram.com/km.nada.foto"},
     {"nombre": "tienda", "url": "https://kmnada.page"},
     {"nombre": "jardín", "url": "https://kmsgarden.com"},
-    {"nombre": "contacto", "url": "https://kmrowe.info"}
+    {"nombre": "contacto", "url": "https://kmrowe.info", "correo": "a2V2aW5tYXR0aGV3cm93ZUBnbWFpbC5jb20="}
   ]
 }

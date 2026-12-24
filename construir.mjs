@@ -117,12 +117,12 @@ const pon = {
   titulo: esc(conf.titulo), descripcion: esc(conf.descripcion), url: conf.url, v, hoja, total,
   cajas: conf.rollos.map(caja).join('\n'), mapa: JSON.stringify(Object.fromEntries(carpetas.map(c => [c.id, c.r + 1]))),
   es: conf.acerca.es.map(p => `<p>${esc(p)}</p>`).join(''), en: conf.acerca.en.map(p => `<p>${esc(p)}</p>`).join(''),
-  guia: esc(D.guia), pelicula: esc(D.pelicula), caduca: esc(D.caduca), barras: barras(sitioCorto), corto: esc(sitioCorto),
+  guia: esc(D.guia), tipo: esc(D.tipo), caduca: esc(D.caduca), barras: barras(sitioCorto), corto: esc(sitioCorto),
   cuantas: conf.rollos.map((_, r) => `<b data-r="${r + 1}">${cuenta(r)}</b>`).join(''),
   lote: conf.rollos.map((_, r) => { const n = carpetas.filter(c => c.r === r).map(c => c.num); return `<span data-r="${r + 1}">${[...new Set([n[0], n.at(-1)])].join('-')}</span>` }).join(''),
-  luz: D.luz.map(([i, n, f]) => `<tr><td><svg aria-hidden="true"><use href="#i-${i}"/></svg></td><th scope="row">${esc(n)}</th><td>${esc(f)}</td></tr>`).join(''),
+  estilos: D.estilos.map(([i, n, f]) => `<tr><td><svg aria-hidden="true"><use href="#i-${i}"/></svg></td><th scope="row">${esc(n)}</th><td>${esc(f)}</td></tr>`).join(''),
   avisos: D.avisos.map(a => `<li>${esc(a)}</li>`).join(''),
-  enlaces: conf.enlaces.map(e => `<a href="${e.url}">${esc(e.nombre)}</a>`).join('')
+  enlaces: conf.enlaces.map(e => `<a href="${e.url}"${e.correo ? ` data-correo="${esc(e.correo)}"` : ''}>${esc(e.nombre)}</a>`).join('')
 }
 html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => pon[k] ?? '')
 await writeFile(path.join(S, 'index.html'), html)

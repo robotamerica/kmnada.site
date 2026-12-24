@@ -283,3 +283,12 @@ const abrirDesdeUrl = () => {
 }
 addEventListener('hashchange', abrirDesdeUrl)
 abrirDesdeUrl()
+
+const contacto = $('[data-correo]')
+if (contacto) contacto.addEventListener('click', () => {
+  if (!contacto.dataset.correo) return
+  const correo = atob(contacto.dataset.correo)
+  contacto.dataset.correo = ''
+  contacto.href = `mailto:${correo}`
+  contacto.textContent = correo
+})
