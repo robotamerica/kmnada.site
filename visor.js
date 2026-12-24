@@ -1,8 +1,8 @@
 const $ = s => document.querySelector(s)
-const hoja = $('#hoja'), z = $('#z'), visor = $('#visor'), grande = $('#grande'), lienzo = $('#lienzo')
+const hoja = $('#hoja'), z = $('#z'), visor = $('#visor'), mesa = $('#mesa'), cinta = $('#cinta')
 const fotos = [...hoja.querySelectorAll('.f')], fichas = [...hoja.querySelectorAll('.ficha')]
 const quieto = matchMedia('(prefers-reduced-motion:reduce)')
-let actual = -1, reloj = 0, turno = 0
+let actual = -1, reloj = 0, destino = null
 
 const guardar = (k, v) => { try { localStorage[k] = v } catch {} }
 const leer = k => { try { return localStorage[k] } catch {} }
@@ -13,21 +13,24 @@ for (const img of hoja.querySelectorAll('img')) {
 }
 
 const barra = $('#barra'), aspectos = fotos.reduce((s, f) => s + parseFloat(f.style.getPropertyValue('--a')), fichas.length)
-const muro = () => {
+const caber = extra => {
   const W = document.documentElement.clientWidth, H = innerHeight - barra.offsetHeight
   let h = Math.sqrt(W * H / aspectos)
-  for (let k = 0; k < 40; k++) {
+  for (let k = 0; k < 60; k++) {
     let x = 0, alto = 0
     for (const el of hoja.children) {
       const w = h * (el.classList.contains('f') ? parseFloat(el.style.getPropertyValue('--a')) : 1)
-      if (x + w > W) { alto += h * W / x; x = 0 }
+      if (x + w > W) { alto += h * W / x + extra; x = 0 }
       x += w
     }
-    alto += h
-    if (alto <= H) break
+    if (alto + h + extra <= H) break
     h *= .98
   }
-  hoja.style.setProperty('--muro', Math.max(26, Math.floor(h)) + 'px')
+  return Math.max(26, Math.floor(h)) + 'px'
+}
+const muro = () => {
+  hoja.style.setProperty('--muro', caber(0))
+  hoja.style.setProperty('--tira', caber(30))
 }
 muro()
 addEventListener('resize', muro)
@@ -81,47 +84,95 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { if (
 addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ubicar) } }, { passive: true })
 ubicar()
 
-const medir = (w, h) => {
-  const caja = $('.marco'), p = parseFloat(getComputedStyle(caja).paddingLeft) * 2
-  const e = Math.min((caja.clientWidth - p) / w, (caja.clientHeight - p) / h, 1), ancho = Math.round(w * e) + 'px', alto = Math.round(h * e) + 'px'
-  for (const el of [grande, lienzo]) { el.style.width = ancho; el.style.height = alto }
-  caja.style.setProperty('--fw', ancho)
-  caja.style.setProperty('--fh', alto)
+const tomas = fotos.map((f, i) => {
+  const d = f.dataset, n = +d.n.slice(-4), chica = f.querySelector('img'), el = document.createElement('figure'), img = new Image()
+  el.className = 'toma'
+  el.style.setProperty('--a', f.style.getPropertyValue('--a'))
+  el.dataset.n = `${n}     \u25b8 ${n}A`
+  img.alt = chica.alt
+  img.loading = 'lazy'
+  img.decoding = 'async'
+  img.draggable = false
+  el.append(img)
+  if (d.f) el.append(Object.assign(document.createElement('p'), { textContent: d.f }))
+  el.onclick = () => { if (i !== actual) mover(i - actual) }
+  return el
+})
+const razones = tomas.map(t => parseFloat(t.style.getPropertyValue('--a')))
+const vertical = () => mesa.dataset.eje === 'y'
+const medir = () => {
+  const W = mesa.clientWidth, H = mesa.clientHeight, y = W < H * 1.05
+  const banda = Math.round(Math.max(26, Math.min(62, Math.min(W, H) * .078)))
+  const lado = y ? Math.min(W - banda * 2, H * .94 * Math.min(...razones)) : Math.min(H - banda * 2 - 12, W * .95 / Math.max(...razones))
+  mesa.dataset.eje = y ? 'y' : 'x'
+  for (const [k, v] of [['--banda', banda], ['--paso', Math.round(banda * .72)], ['--lado-foto', Math.floor(lado)], ['--orilla', Math.round((y ? H : W) / 2)]]) mesa.style.setProperty(k, v + 'px')
 }
-const revelar = async (chica, w, h, mio) => {
-  medir(w, h)
-  if (quieto.matches || !chica.naturalWidth) return
-  const c = lienzo.getContext('2d')
-  lienzo.hidden = false
-  grande.style.visibility = 'hidden'
-  for (const n of [8, 14, 26, 50, 110]) {
-    lienzo.width = n
-    lienzo.height = Math.max(1, Math.round(n * h / w))
-    c.drawImage(chica, 0, 0, lienzo.width, lienzo.height)
-    await new Promise(r => setTimeout(r, 55))
-    if (mio !== turno) return
-  }
+const centrar = (i, suave) => {
+  const t = tomas[i], y = vertical()
+  const p = y ? t.offsetTop + t.offsetHeight / 2 - mesa.clientHeight / 2 : t.offsetLeft + t.offsetWidth / 2 - mesa.clientWidth / 2
+  if (Math.abs((y ? mesa.scrollTop : mesa.scrollLeft) - p) < 2) return
+  destino = suave ? i : null
+  mesa.scrollTo({ [y ? 'top' : 'left']: p, behavior: suave ? 'smooth' : 'instant' })
 }
-const mostrar = async i => {
-  actual = (i + fotos.length) % fotos.length
-  const mio = ++turno, f = fotos[actual], chica = f.querySelector('img'), d = f.dataset
-  chica.loading = 'eager'
+const enfocar = i => {
+  const t = tomas[i], img = t.firstChild
+  if (img.dataset.g) return
+  img.dataset.g = 1
+  const g = new Image()
+  g.src = fotos[i].href
+  g.decode().then(() => { img.src = g.src }).catch(() => { delete img.dataset.g })
+}
+const poner = i => {
+  actual = i
+  const d = fotos[i].dataset
   $('#num').textContent = d.n
   $('#tit').textContent = d.t ?? hoja.querySelector(`.ficha[data-c="${d.c}"] .nom`).textContent
   $('#cam').textContent = d.x ?? ''
-  $('#fecha').textContent = d.f ?? ''
-  if (!visor.open) visor.showModal()
   history.replaceState(null, '', `#/${d.c}/${d.i}`)
-  grande.alt = chica.alt
-  grande.src = f.href
-  const lista = grande.decode().catch(() => {})
-  await revelar(chica, +chica.getAttribute('width'), +chica.getAttribute('height'), mio)
-  await lista
-  if (mio !== turno) return
-  grande.style.visibility = ''
-  lienzo.hidden = true
-  for (const n of [1, -1]) new Image().src = fotos[(actual + n + fotos.length) % fotos.length].href
+  tomas.forEach((t, k) => { t.classList.toggle('si', k === i); t.setAttribute('aria-hidden', k !== i) })
+  for (const n of [0, 1, -1]) if (tomas[i + n]) enfocar(i + n)
 }
+const mostrar = i => {
+  i = (i + fotos.length) % fotos.length
+  const abierto = visor.open, lejos = Math.abs(i - actual) > 3
+  if (!abierto) {
+    if (!cinta.children.length) {
+      tomas.forEach((t, k) => { t.firstChild.src = fotos[k].querySelector('img').src })
+      cinta.append(...tomas)
+    }
+    visor.showModal()
+    medir()
+  }
+  poner(i)
+  centrar(i, abierto && !lejos && !quieto.matches)
+}
+let mirando = false
+mesa.addEventListener('scroll', () => {
+  if (mirando) return
+  mirando = true
+  requestAnimationFrame(() => {
+    mirando = false
+    if (!visor.open) return
+    const y = vertical(), c = y ? mesa.scrollTop + mesa.clientHeight / 2 : mesa.scrollLeft + mesa.clientWidth / 2
+    let mejor = actual, d = Infinity
+    tomas.forEach((t, k) => {
+      const n = Math.abs((y ? t.offsetTop + t.offsetHeight / 2 : t.offsetLeft + t.offsetWidth / 2) - c)
+      if (n < d) { d = n; mejor = k }
+    })
+    if (destino !== null) { if (mejor === destino) destino = null; return }
+    if (mejor !== actual) poner(mejor)
+  })
+}, { passive: true })
+mesa.addEventListener('touchstart', () => { destino = null; if (reloj) parar() }, { passive: true })
+let rueda = 0
+mesa.addEventListener('wheel', e => {
+  if (e.ctrlKey) return
+  if (vertical() || Math.abs(e.deltaX) > Math.abs(e.deltaY)) { destino = null; return }
+  e.preventDefault()
+  if (Math.abs(e.deltaY) < 8 || e.timeStamp - rueda < 420) return
+  rueda = e.timeStamp
+  mover(Math.sign(e.deltaY))
+}, { passive: false })
 const parar = () => { clearInterval(reloj); reloj = 0; $('#pase').setAttribute('aria-pressed', false) }
 const pasar = () => {
   if (reloj) return parar()
@@ -142,22 +193,17 @@ $('#pase').onclick = pasar
 $('#cerrar').onclick = () => visor.close()
 visor.addEventListener('close', () => {
   parar()
-  turno++
   const f = fotos[actual]
   history.replaceState(null, '', location.pathname + location.search)
   f.scrollIntoView({ block: 'center' })
   f.focus({ preventScroll: true })
 })
-addEventListener('resize', () => {
-  if (!visor.open) return
-  const c = fotos[actual].querySelector('img')
-  medir(+c.getAttribute('width'), +c.getAttribute('height'))
-})
+addEventListener('resize', () => { if (visor.open) { medir(); centrar(actual) } })
 addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return
   if (visor.open) {
-    if (e.key === 'ArrowRight' || e.key === 'l') mover(1)
-    else if (e.key === 'ArrowLeft' || e.key === 'h') mover(-1)
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === 'l') mover(1)
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'h') mover(-1)
     else if (e.key === ' ' && e.target.tagName !== 'BUTTON') pasar()
     else return
     e.preventDefault()
@@ -165,14 +211,6 @@ addEventListener('keydown', e => {
     if (e.key === '+' || e.key === '=') zoom(+z.value + 1)
     else if (e.key === '-') zoom(+z.value - 1)
   }
-})
-let x0 = null
-$('.marco').addEventListener('pointerdown', e => { x0 = e.isPrimary && e.pointerType !== 'mouse' ? e.clientX : null })
-$('.marco').addEventListener('pointerup', e => {
-  if (x0 === null) return
-  const d = e.clientX - x0
-  x0 = null
-  if (Math.abs(d) > 45) mover(d < 0 ? 1 : -1)
 })
 const abrirDesdeUrl = () => {
   const m = location.hash.match(/^#\/([^/]+)\/(.+)$/)

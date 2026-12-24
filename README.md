@@ -41,3 +41,7 @@ Night mode follows the device until someone presses the button.
 ## The back of the box
 
 The words, the light table and the expiry date are in `sitio.json`, under `acerca` and `dorso`. The photo count, the lot number and the barcode are made by the build. The barcode reads the site address.
+
+## The roll
+
+A photo opens on a strip of film. It runs sideways on wide screens and up and down on phones. Arrows, wheel, swipe or a click on the next frame move it. The widest zoom (W) is the contact sheet.
