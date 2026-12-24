@@ -34,4 +34,4 @@ Title and caption, camera, focal length, exposure and date, if they are in the f
 
 `+` `-` zoom, arrows change photo, space starts the slideshow, `esc` closes.
 
-Colours: Sanzo Wada 323. Type: Rollo, drawn for this site (`rollo` solid, `rollo-linea` striped; k m n a d, period and numbers; source in `fuentes/letra.py`), with Archivo for text and Jersey 10 for the date stamp (SIL OFL).
+Colours: Sanzo Wada 295. Type: Rollo, drawn for this site (`rollo` solid, `rollo-linea` striped; k m n a d, period and numbers; source in `fuentes/letra.py`), with Archivo for text and Jersey 10 for the date stamp (SIL OFL).
