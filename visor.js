@@ -87,22 +87,24 @@ matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { if (
 addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ubicar) } }, { passive: true })
 ubicar()
 
-const cajas = $('#cajas'), segundo = '#' + $('h2[data-r="2"]').dataset.c
-const direccion = () => location.pathname + location.search + (raiz.dataset.rollo === '2' ? segundo : '')
+const cajas = $('#cajas'), cuantos = cajas.children.length
+const albumes = Object.fromEntries(fichas.map(f => [f.dataset.c, f.dataset.r]))
+const direccion = () => location.pathname + location.search + (raiz.dataset.rollo === '1' ? '' : '#' + fichas.find(suyo).dataset.c)
 let meta = null
 const ponerRollo = r => {
   if (raiz.dataset.rollo === r) return
-  const lejos = hoja.getBoundingClientRect().top < 0
+  const lejos = hoja.getBoundingClientRect().top < 0, lado = r > raiz.dataset.rollo ? 60 : -60
   raiz.dataset.rollo = r
   muro()
   tono()
   if (lejos) hoja.scrollIntoView()
   if (!visor.open) history.replaceState(null, '', direccion())
-  if (!quieto.matches && !visor.open) for (const el of [hoja, $('.pie')]) el.animate([{ transform: `translateX(${r === '2' ? 60 : -60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'ease-out' })
+  if (!quieto.matches && !visor.open) for (const el of [hoja, $('.pie')]) el.animate([{ transform: `translateX(${lado}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'ease-out' })
   ubicar()
 }
 const alinear = suave => cajas.scrollTo({ left: (raiz.dataset.rollo - 1) * cajas.clientWidth, behavior: suave ? 'smooth' : 'instant' })
-const girar = (r = raiz.dataset.rollo === '1' ? '2' : '1') => {
+const pasarRollo = n => girar(String((raiz.dataset.rollo - 1 + n + cuantos) % cuantos + 1))
+const girar = r => {
   const visible = cajas.getBoundingClientRect().bottom > 0
   meta = r
   ponerRollo(r)
@@ -117,7 +119,8 @@ cajas.addEventListener('touchstart', () => { meta = null }, { passive: true })
 cajas.addEventListener('wheel', () => { meta = null }, { passive: true })
 addEventListener('resize', () => alinear())
 for (const b of document.querySelectorAll('.giro')) b.onclick = () => girar(b.dataset.a)
-$('#izq').onclick = $('#der').onclick = () => girar()
+$('#izq').onclick = () => pasarRollo(-1)
+$('#der').onclick = () => pasarRollo(1)
 alinear()
 let dedo = null
 for (const el of [hoja, $('.pie')]) {
@@ -127,7 +130,7 @@ for (const el of [hoja, $('.pie')]) {
     if (!dedo) return
     const x = e.changedTouches[0].clientX - dedo[0], y = e.changedTouches[0].clientY - dedo[1]
     dedo = null
-    if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 2) girar()
+    if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 2) pasarRollo(x < 0 ? 1 : -1)
   })
 }
 
@@ -137,6 +140,7 @@ const tomas = fotos.map((f, i) => {
   const d = f.dataset, n = i - inicio(i) + 1, chica = f.querySelector('img'), el = document.createElement('figure'), img = new Image()
   el.className = 'toma'
   el.style.setProperty('--a', f.style.getPropertyValue('--a'))
+  el.dataset.p = `KM.NADA  ${d.p}`
   el.dataset.n = `${n}     \u25b8 ${n}A`
   img.alt = chica.alt
   img.loading = 'lazy'
@@ -266,7 +270,7 @@ addEventListener('keydown', e => {
     else return
     e.preventDefault()
   } else if (e.target !== z) {
-    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); girar() }
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); pasarRollo(e.key === 'ArrowRight' ? 1 : -1) }
     if (e.key === '+' || e.key === '=') zoom(+z.value + 1)
     else if (e.key === '-') zoom(+z.value - 1)
   }
@@ -275,7 +279,7 @@ const abrirDesdeUrl = () => {
   const m = location.hash.match(/^#\/([^/]+)\/(.+)$/)
   const i = m ? fotos.findIndex(f => f.dataset.c === m[1] && f.dataset.i === m[2]) : -1
   if (i >= 0) mostrar(i)
-  else if (location.hash === segundo && raiz.dataset.rollo !== '2') girar('2')
+  else if (albumes[location.hash.slice(1)] && albumes[location.hash.slice(1)] !== raiz.dataset.rollo) girar(albumes[location.hash.slice(1)])
 }
 addEventListener('hashchange', abrirDesdeUrl)
 abrirDesdeUrl()

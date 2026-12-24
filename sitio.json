@@ -1,16 +1,15 @@
 {
   "titulo": "km.nada",
-  "descripcion": "Fotos de la vida diaria y la clase trabajadora, arquitectura, rótulos fantasma y espectaculares vacíos.",
+  "descripcion": "Fotos de la vida diaria: las calles, los mercados y bloques en blanco y negro.",
   "url": "https://kmnada.site",
   "rollos": [
-    {"primera": 100, "nombre": "a color", "carpetas": [
-      {"dir": "las-calles", "nombre": "las calles"},
-      {"dir": "los-mercados", "nombre": "los mercados"},
-      {"dir": "en-rollo", "nombre": "en rollo"},
-      {"dir": "las-fiestas", "nombre": "las fiestas"},
-      {"dir": "anuncios-de-lo-que-vendra", "nombre": "anuncios de lo que vendrá"}
+    {"primera": 100, "titulo": "km.nada", "nombre": "las calles", "pelicula": "400", "carpetas": [
+      {"dir": "las-calles", "nombre": "las calles"}
     ]},
-    {"primera": 200, "nombre": "en blanco y negro", "titulo": "bloques", "carpetas": [
+    {"primera": 200, "titulo": "mercados", "nombre": "de la mañana al cierre", "pelicula": "400", "carpetas": [
+      {"dir": "los-mercados", "nombre": "los mercados"}
+    ]},
+    {"primera": 300, "titulo": "bloques", "nombre": "en blanco y negro", "pelicula": "BN 400", "carpetas": [
       {"dir": "bloques-en-blanco-y-negro", "nombre": "bloques en blanco y negro"}
     ]}
   ],

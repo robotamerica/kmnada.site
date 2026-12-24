@@ -82,7 +82,7 @@ for (const c of carpetas) {
     total++
     const alt = f.texto || f.titulo || `${c.nombre}, foto ${f.cuadro.slice(-4).replace(/^0+/, '')}`
     const extra = [['t', f.titulo || f.texto], ['x', f.camara], ['f', f.fecha]].filter(([, v]) => v).map(([n, v]) => ` data-${n}="${esc(v)}"`).join('')
-    hoja += `<a class="f" href="g/${c.id}/${f.id}.webp" data-r="${c.r + 1}" data-c="${c.id}" data-i="${f.id}" data-n="${f.cuadro}"${extra} style="--a:${(f.w / f.h).toFixed(4)};background-image:url(${await pixeles(f)})"><img src="m/${c.id}/${f.id}.webp" width="${f.w}" height="${f.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>\n`
+    hoja += `<a class="f" href="g/${c.id}/${f.id}.webp" data-r="${c.r + 1}" data-c="${c.id}" data-i="${f.id}" data-n="${f.cuadro}" data-p="${esc(conf.rollos[c.r].pelicula ?? '400')}"${extra} style="--a:${(f.w / f.h).toFixed(4)};background-image:url(${await pixeles(f)})"><img src="m/${c.id}/${f.id}.webp" width="${f.w}" height="${f.h}" alt="${esc(alt)}" loading="lazy" decoding="async"></a>\n`
   }
 }
 
@@ -98,15 +98,22 @@ const barras = texto => {
   return `<svg class="barras" viewBox="-10 0 ${x + 20} 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`
 }
 const D = conf.dorso, sitioCorto = conf.url.replace(/^https?:\/\//, '')
+const cuenta = r => carpetas.filter(c => c.r === r).reduce((n, c) => n + c.fotos.length, 0)
+const corto = r => r ? conf.rollos[r].titulo : conf.rollos[r].nombre
+const caja = (r, k) => {
+  const t = k ? 'h2' : 'h1', suyas = carpetas.filter(c => c.r === k)
+  const lista = suyas.length > 1 ? `<nav aria-label="carpetas">${suyas.map(c => `<a href="#${c.id}"><span>${c.num}</span> ${esc(c.nombre)}</a>`).join('')}</nav>` : `<p class="dato"><span>${esc(r.nombre)}</span><b>${cuenta(k)}</b> fotos</p>`
+  const antes = k ? `<button type="button" class="giro" data-a="${k}"><span aria-hidden="true">&lsaquo;</span> ${esc(corto(k - 1))}</button>` : ''
+  const luego = conf.rollos[k + 1] ? `<button type="button" class="giro" data-a="${k + 2}">${esc(corto(k + 1))} <span aria-hidden="true">&rsaquo;</span></button>` : ''
+  return `<section class="portada c${k + 1}" aria-label="${esc(corto(k))}">\n<${t} class="titulo" style="--l:${Math.max(7, r.titulo.length)}">${esc(r.titulo)}</${t}>\n${lista}\n<p class="giros">${antes}${luego}</p>\n</section>`
+}
 let html = await readFile('plantilla.html', 'utf8')
 const pon = {
   titulo: esc(conf.titulo), descripcion: esc(conf.descripcion), url: conf.url, v, hoja, total,
-  carpetas: carpetas.filter(c => c.r === 0).map(c => `<a href="#${c.id}"><span>${c.num}</span> ${esc(c.nombre)}</a>`).join(''),
-  nombre1: esc(conf.rollos[0].nombre), nombre2: esc(conf.rollos[1].nombre), titulo2: esc(conf.rollos[1].titulo), fotos2: carpetas.filter(c => c.r === 1).reduce((n, c) => n + c.fotos.length, 0),
-  segundo: carpetas.filter(c => c.r === 1).map(c => c.id).join('|'),
+  cajas: conf.rollos.map(caja).join('\n'), mapa: JSON.stringify(Object.fromEntries(carpetas.map(c => [c.id, c.r + 1]))),
   es: conf.acerca.es.map(p => `<p>${esc(p)}</p>`).join(''), en: conf.acerca.en.map(p => `<p>${esc(p)}</p>`).join(''),
   guia: esc(D.guia), pelicula: esc(D.pelicula), caduca: esc(D.caduca), barras: barras(sitioCorto), corto: esc(sitioCorto),
-  cuantas: conf.rollos.map((_, r) => `<b data-r="${r + 1}">${carpetas.filter(c => c.r === r).reduce((n, c) => n + c.fotos.length, 0)}</b>`).join(''),
+  cuantas: conf.rollos.map((_, r) => `<b data-r="${r + 1}">${cuenta(r)}</b>`).join(''),
   lote: conf.rollos.map((_, r) => { const n = carpetas.filter(c => c.r === r).map(c => c.num); return `<span data-r="${r + 1}">${[...new Set([n[0], n.at(-1)])].join('-')}</span>` }).join(''),
   luz: D.luz.map(([i, n, f]) => `<tr><td><svg aria-hidden="true"><use href="#i-${i}"/></svg></td><th scope="row">${esc(n)}</th><td>${esc(f)}</td></tr>`).join(''),
   avisos: D.avisos.map(a => `<li>${esc(a)}</li>`).join(''),

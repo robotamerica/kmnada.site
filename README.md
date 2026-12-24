@@ -34,7 +34,7 @@ Title and caption, camera, focal length, exposure and date, if they are in the f
 
 `+` `-` zoom, arrows change photo, space starts the slideshow, `esc` closes.
 
-Colours: yellow orange #ffae42, its complement #4294ff, red and navy. Type: Fraunces and Archivo, with Jersey 10 for the date stamp (SIL OFL).
+Colours: yellow orange #ffae42, its complement #4294ff, red and navy for the streets, green #1f8f68 for the markets, black for the blocks. Type: Fraunces and Archivo, with Jersey 10 for the date stamp (SIL OFL).
 
 Night mode follows the device until someone presses the button.
 
@@ -44,7 +44,7 @@ The words, the light table and the expiry date are in `sitio.json`, under `acerc
 
 ## The rolls
 
-`sitio.json` holds two rolls under `rollos`: colour from 100, black and white from 200. Each one is its own box, with its own front, sheet and back. Arrows, arrow keys or a swipe change the box. A new folder joins the first roll. To put it in the second, list it there.
+`sitio.json` holds three rolls under `rollos`: the streets from 100, the markets from 200, the black and white blocks from 300. Each one is its own box, with its own colour, front, sheet and back. Arrows, arrow keys or a swipe change the box. Each roll tells a day, morning to night, in file name order. A new folder joins the first roll. To put it in another, list it there. Adding a fourth roll needs a colour for it (`.c4`) and a line for `data-rollo="4"` in `estilo.css`.
 
 A photo opens on a strip of film. It runs sideways on wide screens and up and down on phones. Arrows, wheel, swipe or a click on the next frame move it. The widest zoom (W) is the contact sheet.
 
