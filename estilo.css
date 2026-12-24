@@ -225,7 +225,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:32px;background:var(--rojo
 .avisos{grid-column:1/-1;list-style:none;padding:0;display:flex;flex-wrap:wrap;justify-content:space-between;gap:.2rem 2rem;font-size:1rem}
 .solapa{position:relative;margin:0 clamp(1rem,7vw,7rem);padding:1.3rem 2rem 1.6rem;display:flex;flex-wrap:wrap;justify-content:space-evenly;gap:.4rem 2rem;border-radius:0 0 2.6rem 2.6rem;background:linear-gradient(#0005,#0000 14px),url(img/carton.webp) var(--caja);color:var(--caja-texto);font:400 1.6rem/1.2 var(--serif)}
 .solapa a{padding:.35rem .5rem;text-decoration-thickness:2px;text-underline-offset:.16em}
-.solapa a[data-correo=""]{grid-column:1/-1;font-size:min(1.6rem,5.2vw);white-space:nowrap}
+.solapa a[data-correo=""]{grid-column:1/-1;font-size:min(1.6rem,4.4vw);white-space:nowrap}
 .solapa a:hover,.solapa a:focus-visible{background:var(--caja-texto);color:var(--caja)}
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--pelicula);color:var(--crema);overflow:hidden}
 dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
