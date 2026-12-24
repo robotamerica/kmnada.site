@@ -1,5 +1,11 @@
 name: traer
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      todas:
+        description: Traer todas las fotos, no solo las 36
+        type: boolean
+        default: false
 permissions:
   contents: write
 jobs:
@@ -10,7 +16,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node traer.mjs
+          cache: npm
+      - run: npm ci
+      - run: node traer.mjs ${{ inputs.todas && '--todas' || '' }}
+      - run: npm run revisar
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

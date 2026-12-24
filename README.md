@@ -45,3 +45,7 @@ The words, the light table and the expiry date are in `sitio.json`, under `acerc
 ## The roll
 
 A photo opens on a strip of film. It runs sideways on wide screens and up and down on phones. Arrows, wheel, swipe or a click on the next frame move it. The widest zoom (W) is the contact sheet.
+
+## Full-size photos from Adobe
+
+The `traer` workflow finds the photos in `fotos/` on the old Adobe site and swaps each one for its full-size copy. It adds no new photos. Tick `todas` to bring every photo in every album instead. Run it while kmnada.site still points at Adobe.
