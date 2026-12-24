@@ -34,4 +34,4 @@ Title and caption, camera, focal length, exposure and date, if they are in the f
 
 `+` `-` zoom, arrows change photo, space starts the slideshow, `esc` closes.
 
-Colours: Sanzo Wada 303. Type: Jersey 10 and DotGothic16 (SIL OFL).
+Colours: Sanzo Wada 303. Type: Archivo Black and Archivo, with Jersey 10 for the date stamp (SIL OFL).
