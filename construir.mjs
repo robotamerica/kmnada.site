@@ -98,6 +98,6 @@ const pon = {
 html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => pon[k] ?? '')
 await writeFile(path.join(S, 'index.html'), html)
 for (const a of ['estilo.css', 'visor.js', 'icono.svg', 'CNAME']) if (existsSync(a)) await cp(a, path.join(S, a))
-await cp('fuentes', path.join(S, 'fuentes'), { recursive: true })
+for (const d of ['fuentes', 'img']) await cp(d, path.join(S, d), { recursive: true })
 await writeFile(path.join(S, '.nojekyll'), '')
 console.log(`${total} fotos en ${carpetas.length} carpetas → ${S}/`)

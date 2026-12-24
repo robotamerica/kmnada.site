@@ -61,7 +61,7 @@ const luz = $('#luz'), raiz = document.documentElement
 const ponerLuz = n => {
   raiz.dataset.luz = n ? 'noche' : 'dia'
   luz.setAttribute('aria-pressed', n)
-  document.querySelector('meta[name=theme-color]').content = n ? '#112f2c' : '#e2b540'
+  document.querySelector('meta[name=theme-color]').content = n ? '#12213f' : '#ffae42'
 }
 ponerLuz(raiz.dataset.luz === 'noche')
 luz.onclick = () => { const n = raiz.dataset.luz !== 'noche'; ponerLuz(n); guardar('luz', n ? 'noche' : 'dia') }
