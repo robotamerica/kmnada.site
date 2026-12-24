@@ -199,6 +199,8 @@ dialog::backdrop{background:var(--pelicula)}
   .portada{gap:1.2rem}
   .portada::after,.caja::after{height:15px}
   .caja{padding-bottom:calc(15px + 1rem)}
+  .hoja:is([data-z="0"],[data-z="1"]) .caja{font-size:.85rem;gap:.6rem}
+  .hoja:is([data-z="0"],[data-z="1"]) .caja .cta{width:auto}
   .caja .cta{width:100%;display:flex;justify-content:space-between;align-items:baseline}
   .caja .nom b{font-size:20vw;filter:url(#imprenta-movil)}
   .portada nav{grid-template-columns:1fr;gap:0;padding-bottom:0}
