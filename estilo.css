@@ -137,6 +137,7 @@ input[type=range]::-moz-range-thumb{width:16px;height:32px;background:var(--rojo
 .solapa a:hover,.solapa a:focus-visible{background:var(--caja-texto);color:var(--caja)}
 dialog{width:100vw;height:100dvh;max-width:none;max-height:none;border:0;padding:0;background:var(--pelicula);color:var(--crema);overflow:hidden}
 dialog[open]{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto}
+html:has(dialog[open]){overflow:hidden}
 dialog::backdrop{background:var(--pelicula)}
 .marco{position:relative;display:flex;min-width:0;min-height:0;overflow:auto hidden;scroll-snap-type:x mandatory;overscroll-behavior:contain;scrollbar-width:none;background:var(--mesa)}
 .marco::-webkit-scrollbar{display:none}
