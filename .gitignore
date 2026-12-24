@@ -1,0 +1,4 @@
+node_modules/
+sitio/
+.cache/
+.DS_Store

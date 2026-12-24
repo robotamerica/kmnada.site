@@ -1,0 +1,21 @@
+#!/bin/zsh
+export PATH="/opt/homebrew/bin:/usr/local/bin:$HOME/.local/bin:$PATH"
+cd "${0:A:h}" || exit 1
+
+avisar() {
+  print -- "$1"
+  [[ "$OSTYPE" == darwin* ]] && osascript -e "display notification \"$1\" with title \"km.nada\"" 2>/dev/null
+}
+
+[[ -d node_modules ]] || npm ci --silent || { avisar "No pude instalar. Revisa Node: brew install node"; exit 1 }
+npm run -s revisar || { avisar "Hay fotos con ubicación GPS. No publiqué nada."; exit 1 }
+
+git add -A fotos sitio.json
+if git diff --cached --quiet; then
+  avisar "No hay fotos nuevas."
+  exit 0
+fi
+n=$(git diff --cached --name-only -- fotos | wc -l | tr -d ' ')
+git commit -qm "fotos: $n cambios" && git pull -q --rebase --autostash && git push -q \
+  && avisar "$n cambios publicados. El sitio se actualiza en un par de minutos." \
+  || { avisar "No pude subir las fotos. Abre la terminal y corre ./publicar"; exit 1 }

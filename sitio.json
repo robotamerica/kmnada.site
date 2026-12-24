@@ -1,0 +1,24 @@
+{
+  "titulo": "km.nada",
+  "descripcion": "Fotos de la calle, los mercados y las fiestas de México, por km.nada.",
+  "url": "https://kmnada.site",
+  "primera": 100,
+  "carpetas": [
+    { "dir": "las-calles", "nombre": "las calles" },
+    { "dir": "los-mercados", "nombre": "los mercados" },
+    { "dir": "bloques-en-blanco-y-negro", "nombre": "bloques en blanco y negro" },
+    { "dir": "en-rollo", "nombre": "en rollo" },
+    { "dir": "las-fiestas", "nombre": "las fiestas" },
+    { "dir": "anuncios-de-lo-que-vendra", "nombre": "anuncios de lo que vendrá" }
+  ],
+  "acerca": {
+    "es": ["Camino las mismas calles y vuelvo a las mismas esquinas. Cambian la luz, la temporada y la gente. Eso es lo que fotografío.", "Soy km. Vivo en Oaxaca. También soy geógrafo, poeta e impresor."],
+    "en": ["I walk the same streets and go back to the same corners. The light changes, the season changes, the people change. That's what I photograph.", "I'm km. I live in Oaxaca. I'm also a geographer, a poet and a printer."]
+  },
+  "enlaces": [
+    { "nombre": "instagram", "url": "https://www.instagram.com/km.nada.foto" },
+    { "nombre": "tienda", "url": "https://kmnada.page" },
+    { "nombre": "jardín", "url": "https://kmsgarden.com" },
+    { "nombre": "contacto", "url": "https://kmrowe.info" }
+  ]
+}

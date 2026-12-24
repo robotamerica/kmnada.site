@@ -1,0 +1,14 @@
+{
+  "name": "kmnada.site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "construir": "node construir.mjs",
+    "revisar": "node construir.mjs --revisar",
+    "ver": "node construir.mjs && python3 -m http.server 8080 -d sitio"
+  },
+  "dependencies": {
+    "exif-reader": "^2.0.2",
+    "sharp": "^0.35.6"
+  }
+}

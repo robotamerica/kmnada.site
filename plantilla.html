@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="es-MX">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>{{titulo}}</title>
+<meta name="description" content="{{descripcion}}">
+<meta property="og:title" content="{{titulo}}">
+<meta property="og:description" content="{{descripcion}}">
+<meta property="og:image" content="{{url}}/tarjeta.jpg">
+<meta name="theme-color" content="#b6bfc1">
+<link rel="icon" href="icono.svg" type="image/svg+xml">
+<link rel="preload" href="fuentes/jersey10.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="estilo.css?v={{v}}">
+<script>try{if(localStorage.luz==='noche')document.documentElement.dataset.luz='noche'}catch(e){}</script>
+</head>
+<body>
+<header class="lcd portada">
+<h1>km.nada</h1>
+<nav aria-label="carpetas">{{carpetas}}</nav>
+</header>
+<div class="barra" id="barra">
+<a class="marca" href="#">km.nada</a>
+<p class="estado" aria-live="polite"><span id="donde">todas</span></p>
+<div class="zoom"><button type="button" id="menos" aria-label="alejar">W</button><input type="range" id="z" min="0" max="5" step="1" value="3" aria-label="zoom"><button type="button" id="mas" aria-label="acercar">T</button></div>
+<button type="button" id="luz" aria-pressed="false">noche</button>
+</div>
+<main class="hoja" id="hoja" data-z="3">
+{{hoja}}</main>
+<footer class="lcd pie" id="acerca">
+<div lang="es">{{es}}</div>
+<div lang="en">{{en}}</div>
+<nav aria-label="enlaces">{{enlaces}}</nav>
+</footer>
+<dialog id="visor" aria-label="foto">
+<div class="marco"><canvas id="lienzo" hidden></canvas><img id="grande" alt=""><p id="fecha"></p></div>
+<div class="barra abajo">
+<button type="button" id="ant" aria-label="foto anterior">&lt;</button>
+<p class="cuadro"><b id="num"></b> <span id="tit"></span></p>
+<p class="camara" id="cam"></p>
+<button type="button" id="pase" aria-pressed="false">pase</button>
+<button type="button" id="cerrar">cerrar</button>
+<button type="button" id="sig" aria-label="foto siguiente">&gt;</button>
+</div>
+</dialog>
+<script src="visor.js?v={{v}}"></script>
+</body>
+</html>
