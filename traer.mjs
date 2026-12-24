@@ -14,7 +14,7 @@ const { carpetas } = JSON.parse(await readFile('sitio.json', 'utf8'))
 
 for (const { dir } of carpetas) {
   const r = await fetch(`${origen}/${dir}`)
-  if (!r.ok) { console.log(`${dir}: ${r.status}`); continue }
+  if (!r.ok) { console.log(`${dir}: ${r.status}`); process.exitCode = 1; continue }
   const html = (await r.text()).replace(/&amp;/g, '&').replace(/\\\//g, '/')
   const fotos = new Map()
   for (const [, url, base, ancho] of html.matchAll(/((https:\/\/cdn\.myportfolio\.com\/[^"'\s,)]+?)_rw_(\d+)\.(?:jpe?g|png|webp)\?h=[a-f0-9]+)/gi)) {

@@ -48,4 +48,4 @@ A photo opens on a strip of film. It runs sideways on wide screens and up and do
 
 ## Full-size photos from Adobe
 
-The `traer` workflow finds the photos in `fotos/` on the old Adobe site and swaps each one for its full-size copy. It adds no new photos. Tick `todas` to bring every photo in every album instead. Run it while kmnada.site still points at Adobe.
+The `traer` workflow finds the photos in `fotos/` on the old Adobe site and swaps each one for its full-size copy. It adds no new photos. Tick `todas` to bring every photo in every album instead. Run it while kmnada.site still points at Adobe. Adobe refuses GitHub's servers (error 403, December 2026), so the workflow fails for now. Export the photos from Lightroom instead.
