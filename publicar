@@ -5,6 +5,7 @@ cd "${0:A:h}" || exit 1
 avisar() {
   print -- "$1"
   [[ "$OSTYPE" == darwin* ]] && osascript -e "display notification \"$1\" with title \"km.nada\"" 2>/dev/null
+  return 0
 }
 
 [[ -d node_modules ]] || npm ci --silent || { avisar "No pude instalar. Revisa Node: brew install node"; exit 1 }
