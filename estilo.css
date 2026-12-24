@@ -125,6 +125,10 @@ dialog::backdrop{background:#000}
   .barra#barra{position:fixed;top:auto;bottom:0;left:0;right:0;padding-bottom:max(.35rem,env(safe-area-inset-bottom))}
   .barra{font-size:1.25rem}
   .estado{font-size:1.1rem}
+  .cuadro{font-size:1.1rem;line-height:1.15}
+  .cuadro b{display:block;margin:0}
+  .cuadro span{display:block;font-size:.95rem;overflow:hidden;text-overflow:ellipsis}
+  .abajo{gap:.2rem}
   .marca,.camara,#pase,#donde i{display:none}
   .hoja{--g:4px}
   .hoja:is([data-z="4"],[data-z="5"]){--g:6px}
