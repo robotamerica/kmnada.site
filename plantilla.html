@@ -8,11 +8,11 @@
 <meta property="og:title" content="{{titulo}}">
 <meta property="og:description" content="{{descripcion}}">
 <meta property="og:image" content="{{url}}/tarjeta.jpg">
-<meta name="theme-color" content="#fff200">
+<meta name="theme-color" content="#e2b540">
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preload" href="fuentes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css?v={{v}}">
-<script>try{if(localStorage.luz==='noche')document.documentElement.dataset.luz='noche'}catch(e){}</script>
+<script>{let n;try{n=localStorage.luz}catch{}document.documentElement.dataset.luz=n??(matchMedia('(prefers-color-scheme:dark)').matches?'noche':'dia')}</script>
 </head>
 <body>
 <header class="portada">

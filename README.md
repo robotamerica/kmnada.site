@@ -34,4 +34,6 @@ Title and caption, camera, focal length, exposure and date, if they are in the f
 
 `+` `-` zoom, arrows change photo, space starts the slideshow, `esc` closes.
 
-Colours: Sanzo Wada 313. Type: Fraunces and Archivo, with Jersey 10 for the date stamp (SIL OFL).
+Colours: Sanzo Wada 325. Type: Fraunces and Archivo, with Jersey 10 for the date stamp (SIL OFL).
+
+Night mode follows the device until someone presses the button.

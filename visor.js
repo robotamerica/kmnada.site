@@ -61,6 +61,7 @@ const luz = $('#luz'), raiz = document.documentElement
 const ponerLuz = n => {
   raiz.dataset.luz = n ? 'noche' : 'dia'
   luz.setAttribute('aria-pressed', n)
+  document.querySelector('meta[name=theme-color]').content = n ? '#112f2c' : '#e2b540'
 }
 ponerLuz(raiz.dataset.luz === 'noche')
 luz.onclick = () => { const n = raiz.dataset.luz !== 'noche'; ponerLuz(n); guardar('luz', n ? 'noche' : 'dia') }
@@ -75,6 +76,7 @@ const ubicar = () => {
   if (!arriba && hoja.dataset.z > 1) for (const f of fichas) if (f.getBoundingClientRect().top < innerHeight * .5) c = f
   donde.textContent = c ? `${c.querySelector('.num').textContent} ${c.querySelector('.nom').textContent}` : `${fotos.length} fotos`
 }
+matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { if (!leer('luz')) ponerLuz(e.matches) })
 addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ubicar) } }, { passive: true })
 ubicar()
 
