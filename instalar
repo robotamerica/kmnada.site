@@ -1,0 +1,26 @@
+#!/bin/zsh
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+cd "${0:A:h}" || exit 1
+command -v node >/dev/null || { print "Falta Node. Corre: brew install node   y luego: ./instalar"; exit 1 }
+node -e 'const [a,b]=process.versions.node.split(".").map(Number);process.exit(a>20||a===20&&b>=9?0:1)' || { print "Node es muy viejo. Corre: brew upgrade node   y luego: ./instalar"; exit 1 }
+print "Instalando..."
+npm ci --silent || { print "No pude instalar las piezas."; exit 1 }
+mkdir -p ~/.local/bin
+if [[ -e ~/.local/bin/fotos && ! -L ~/.local/bin/fotos ]]; then
+  print "Ya tienes otro comando llamado fotos en ~/.local/bin. No lo toqué."
+  exit 1
+fi
+ln -sf "$PWD/bin/fotos" ~/.local/bin/fotos
+if ! zsh -ic 'print -l $path' 2>/dev/null | grep -qx "$HOME/.local/bin"; then
+  print '\nexport PATH="$HOME/.local/bin:$PATH"' >> ~/.zshrc
+  print "Agregué ~/.local/bin a tu ~/.zshrc"
+fi
+if git push --dry-run -q 2>/dev/null; then
+  print "GitHub: listo"
+elif GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=8' git ls-remote git@github.com:robotamerica/kmnada.site.git >/dev/null 2>&1; then
+  git remote set-url origin git@github.com:robotamerica/kmnada.site.git
+  print "GitHub: listo, por SSH"
+else
+  print "GitHub: falta entrar. Corre: gh auth login   (si no lo tienes: brew install gh)"
+fi
+print "\nListo. Abre otra terminal y escribe: fotos"

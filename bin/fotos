@@ -1,0 +1,5 @@
+#!/bin/zsh
+export PATH="/opt/homebrew/bin:/usr/local/bin:$PATH"
+repo="${0:A:h:h}"
+[[ -d "$repo/node_modules" ]] || (cd "$repo" && npm ci --silent) || exit 1
+exec node "$repo/bin/fotos.mjs" "$@"
