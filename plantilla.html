@@ -12,17 +12,27 @@
 <link rel="icon" href="icono.svg" type="image/svg+xml">
 <link rel="preload" href="fuentes/fraunces.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css?v={{v}}">
-<script>{let n;try{n=localStorage.luz}catch{}document.documentElement.dataset.luz=n??(matchMedia('(prefers-color-scheme:dark)').matches?'noche':'dia')}</script>
+<script>{let n;try{n=localStorage.luz}catch{}document.documentElement.dataset.luz=n??(matchMedia('(prefers-color-scheme:dark)').matches?'noche':'dia');document.documentElement.dataset.rollo=/^#\/?({{segundo}})(\/|$)/.test(location.hash)?2:1}</script>
 </head>
 <body>
-<header class="portada">
-<svg width="0" height="0" aria-hidden="true" focusable="false"><filter id="imprenta" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.6" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".35"/></filter><filter id="imprenta-movil" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.8" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".2"/></filter></svg>
-<h1>km.nada</h1>
+<svg class="nada" width="0" height="0" aria-hidden="true" focusable="false"><filter id="imprenta" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".09" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="3.6" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".35"/></filter><filter id="imprenta-movil" x="-2%" y="-5%" width="104%" height="110%"><feTurbulence type="fractalNoise" baseFrequency=".16" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="1.8" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation=".2"/></filter></svg>
+<header class="cajas" id="cajas" aria-label="rollos">
+<section class="portada color" aria-label="{{nombre1}}">
+<h1 class="titulo">{{titulo}}</h1>
 <nav aria-label="carpetas">{{carpetas}}</nav>
+<button type="button" class="giro" data-a="2">{{titulo2}} {{nombre2}} <span aria-hidden="true">&rsaquo;</span></button>
+</section>
+<section class="portada bn" aria-label="{{titulo2}} {{nombre2}}">
+<h2 class="titulo">{{titulo2}}</h2>
+<p class="dato"><span>{{nombre2}}</span><b>{{fotos2}}</b> fotos</p>
+<button type="button" class="giro" data-a="1"><span aria-hidden="true">&lsaquo;</span> {{titulo}} {{nombre1}}</button>
+</section>
 </header>
 <div class="barra" id="barra">
 <a class="marca" href="#">km.nada</a>
+<button type="button" class="otro" id="izq" aria-label="rollo anterior">&lsaquo;</button>
 <p class="estado" aria-live="polite"><span id="donde">todas</span></p>
+<button type="button" class="otro" id="der" aria-label="rollo siguiente">&rsaquo;</button>
 <div class="zoom"><button type="button" id="menos" aria-label="alejar">W</button><input type="range" id="z" min="0" max="5" step="1" value="3" aria-label="zoom"><button type="button" id="mas" aria-label="acercar">T</button></div>
 <button type="button" id="luz" aria-pressed="false">noche</button>
 </div>
@@ -46,7 +56,7 @@
 <tbody>{{luz}}</tbody>
 </table>
 <div class="lado">
-<p class="rollo"><b>{{total}}</b> fotos<small>{{rollos}}</small></p>
+<p class="rollo">{{cuantas}} fotos</p>
 <div class="codigo">{{barras}}<span>{{corto}}</span><p class="sello">CAD {{caduca}}<br>LOTE {{lote}}</p></div>
 </div>
 <ul class="avisos">{{avisos}}</ul>

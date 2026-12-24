@@ -75,9 +75,8 @@ const pixeles = async f => {
 
 let hoja = '', total = 0
 for (const c of carpetas) {
-  const caja = conf.rollos[c.r].caja
-  if (caja && !carpetas.some(o => o.r === c.r && o.num < c.num)) hoja += `<i class="fin"></i>\n<h2 class="caja" id="${c.id}" data-c="${c.id}"><span class="nom"><b>${esc(caja[0])}</b> <span>${esc(caja[1])}</span></span> <span class="cta"><span class="num">${c.num}</span> <span>${c.fotos.length} fotos</span></span></h2>\n`
-  else hoja += `<h2 class="ficha" id="${c.id}" data-c="${c.id}"><span class="num">${c.num}</span><span class="nom">${esc(c.nombre)}</span><span class="cta">${c.fotos.length} fotos</span></h2>\n`
+  const sola = conf.rollos[c.r].carpetas.length === 1
+  hoja += `<h2 class="${sola ? 'sola' : `ficha" id="${c.id}`}" data-r="${c.r + 1}" data-c="${c.id}"><span class="num">${c.num}</span><span class="nom">${esc(c.nombre)}</span><span class="cta">${c.fotos.length} fotos</span></h2>\n`
   for (const f of c.fotos) {
     await Promise.all([hacer(f, c.id, 'm', 900, 76), hacer(f, c.id, 'g', 2400, 82)])
     total++
@@ -102,11 +101,13 @@ const D = conf.dorso, sitioCorto = conf.url.replace(/^https?:\/\//, '')
 let html = await readFile('plantilla.html', 'utf8')
 const pon = {
   titulo: esc(conf.titulo), descripcion: esc(conf.descripcion), url: conf.url, v, hoja, total,
-  carpetas: carpetas.map(c => `<a href="#${c.id}" data-c="${c.id}"><span>${c.num}</span> ${esc(c.nombre)}</a>`).join(''),
+  carpetas: carpetas.filter(c => c.r === 0).map(c => `<a href="#${c.id}"><span>${c.num}</span> ${esc(c.nombre)}</a>`).join(''),
+  nombre1: esc(conf.rollos[0].nombre), nombre2: esc(conf.rollos[1].nombre), titulo2: esc(conf.rollos[1].titulo), fotos2: carpetas.filter(c => c.r === 1).reduce((n, c) => n + c.fotos.length, 0),
+  segundo: carpetas.filter(c => c.r === 1).map(c => c.id).join('|'),
   es: conf.acerca.es.map(p => `<p>${esc(p)}</p>`).join(''), en: conf.acerca.en.map(p => `<p>${esc(p)}</p>`).join(''),
   guia: esc(D.guia), pelicula: esc(D.pelicula), caduca: esc(D.caduca), barras: barras(sitioCorto), corto: esc(sitioCorto),
-  lote: [...new Set(carpetas.map(c => conf.rollos[c.r].primera))].join(' y '),
-  rollos: `${new Set(carpetas.map(c => c.r)).size} rollos`,
+  cuantas: conf.rollos.map((_, r) => `<b data-r="${r + 1}">${carpetas.filter(c => c.r === r).reduce((n, c) => n + c.fotos.length, 0)}</b>`).join(''),
+  lote: conf.rollos.map((_, r) => { const n = carpetas.filter(c => c.r === r).map(c => c.num); return `<span data-r="${r + 1}">${[...new Set([n[0], n.at(-1)])].join('-')}</span>` }).join(''),
   luz: D.luz.map(([i, n, f]) => `<tr><td><svg aria-hidden="true"><use href="#i-${i}"/></svg></td><th scope="row">${esc(n)}</th><td>${esc(f)}</td></tr>`).join(''),
   avisos: D.avisos.map(a => `<li>${esc(a)}</li>`).join(''),
   enlaces: conf.enlaces.map(e => `<a href="${e.url}">${esc(e.nombre)}</a>`).join('')

@@ -1,6 +1,7 @@
 const $ = s => document.querySelector(s)
 const hoja = $('#hoja'), z = $('#z'), visor = $('#visor'), mesa = $('#mesa'), cinta = $('#cinta')
-const fotos = [...hoja.querySelectorAll('.f')], fichas = [...hoja.querySelectorAll('.ficha,.caja')]
+const fotos = [...hoja.querySelectorAll('.f')], fichas = [...hoja.querySelectorAll('h2')], raiz = document.documentElement
+const suyo = el => el.dataset.r === raiz.dataset.rollo
 const quieto = matchMedia('(prefers-reduced-motion:reduce)')
 let actual = -1, reloj = 0, destino = null
 
@@ -12,19 +13,14 @@ for (const img of hoja.querySelectorAll('img')) {
   img.complete && img.naturalWidth ? lista() : img.addEventListener('load', lista, { once: true })
 }
 
-const barra = $('#barra'), aspectos = fotos.reduce((s, f) => s + parseFloat(f.style.getPropertyValue('--a')), hoja.querySelectorAll('.ficha').length)
+const barra = $('#barra')
 const caber = extra => {
   const W = document.documentElement.clientWidth, H = innerHeight - barra.offsetHeight
-  let h = Math.sqrt(W * H / aspectos)
+  const suyos = [...hoja.children].filter(el => suyo(el) && !el.matches('.sola'))
+  let h = Math.sqrt(W * H / suyos.reduce((s, el) => s + (parseFloat(el.style.getPropertyValue('--a')) || 1), 0))
   for (let k = 0; k < 60; k++) {
     let x = 0, alto = 0
-    for (const el of hoja.children) {
-      if (el.matches('.fin,.caja')) {
-        if (x) alto += h + extra
-        x = 0
-        if (el.matches('.caja')) alto += 56
-        continue
-      }
+    for (const el of suyos) {
       const w = h * (el.classList.contains('f') ? parseFloat(el.style.getPropertyValue('--a')) : 1)
       if (x + w > W) { alto += h * W / x + extra; x = 0 }
       x += w
@@ -44,7 +40,7 @@ addEventListener('resize', muro)
 const centro = () => {
   const y = innerHeight / 2, x = innerWidth / 2
   let mejor, d = Infinity
-  for (const f of fotos) {
+  for (const f of fotos.filter(suyo)) {
     const r = f.getBoundingClientRect(), n = Math.abs(r.top + r.height / 2 - y) * 3 + Math.abs(r.left + r.width / 2 - x)
     if (n < d) { d = n; mejor = f }
   }
@@ -66,11 +62,12 @@ $('#menos').onclick = () => zoom(+z.value - 1)
 $('#mas').onclick = () => zoom(+z.value + 1)
 if (leer('zoom')) zoom(+leer('zoom'), null)
 
-const luz = $('#luz'), raiz = document.documentElement
+const luz = $('#luz')
+const tono = () => { $('meta[name=theme-color]').content = getComputedStyle(raiz).getPropertyValue('--caja') }
 const ponerLuz = n => {
   raiz.dataset.luz = n ? 'noche' : 'dia'
   luz.setAttribute('aria-pressed', n)
-  document.querySelector('meta[name=theme-color]').content = n ? '#12213f' : '#ffae42'
+  tono()
 }
 ponerLuz(raiz.dataset.luz === 'noche')
 luz.onclick = () => { const n = raiz.dataset.luz !== 'noche'; ponerLuz(n); guardar('luz', n ? 'noche' : 'dia') }
@@ -82,13 +79,57 @@ const ubicar = () => {
   let c
   const arriba = hoja.getBoundingClientRect().top > barra.offsetHeight + 40
   document.body.classList.toggle('arriba', arriba)
-  if (!arriba && hoja.dataset.z > 1) for (const f of fichas) if (f.getBoundingClientRect().top < innerHeight * .5) c = f
-  donde.textContent = c ? c.querySelector('.num').textContent : `${fotos.length} fotos`
+  if (!arriba && hoja.dataset.z > 1) for (const f of fichas.filter(suyo)) if (f.getBoundingClientRect().top < innerHeight * .5) c = f
+  donde.textContent = c ? c.querySelector('.num').textContent : `${fotos.filter(suyo).length} fotos`
   if (c) donde.append(Object.assign(document.createElement('i'), { textContent: ` ${c.querySelector('.nom').textContent}` }))
 }
 matchMedia('(prefers-color-scheme:dark)').addEventListener('change', e => { if (!leer('luz')) ponerLuz(e.matches) })
 addEventListener('scroll', () => { if (!pendiente) { pendiente = true; requestAnimationFrame(ubicar) } }, { passive: true })
 ubicar()
+
+const cajas = $('#cajas'), segundo = '#' + $('h2[data-r="2"]').dataset.c
+const direccion = () => location.pathname + location.search + (raiz.dataset.rollo === '2' ? segundo : '')
+let meta = null
+const ponerRollo = r => {
+  if (raiz.dataset.rollo === r) return
+  const lejos = hoja.getBoundingClientRect().top < 0
+  raiz.dataset.rollo = r
+  muro()
+  tono()
+  if (lejos) hoja.scrollIntoView()
+  if (!visor.open) history.replaceState(null, '', direccion())
+  if (!quieto.matches && !visor.open) for (const el of [hoja, $('.pie')]) el.animate([{ transform: `translateX(${r === '2' ? 60 : -60}px)`, opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 280, easing: 'ease-out' })
+  ubicar()
+}
+const alinear = suave => cajas.scrollTo({ left: (raiz.dataset.rollo - 1) * cajas.clientWidth, behavior: suave ? 'smooth' : 'instant' })
+const girar = (r = raiz.dataset.rollo === '1' ? '2' : '1') => {
+  const visible = cajas.getBoundingClientRect().bottom > 0
+  meta = r
+  ponerRollo(r)
+  alinear(visible && !visor.open && !quieto.matches)
+}
+cajas.addEventListener('scroll', () => {
+  const r = String(Math.round(cajas.scrollLeft / cajas.clientWidth) + 1)
+  if (meta) { if (r === meta) meta = null; return }
+  ponerRollo(r)
+}, { passive: true })
+cajas.addEventListener('touchstart', () => { meta = null }, { passive: true })
+cajas.addEventListener('wheel', () => { meta = null }, { passive: true })
+addEventListener('resize', () => alinear())
+for (const b of document.querySelectorAll('.giro')) b.onclick = () => girar(b.dataset.a)
+$('#izq').onclick = $('#der').onclick = () => girar()
+alinear()
+let dedo = null
+for (const el of [hoja, $('.pie')]) {
+  el.addEventListener('touchstart', e => { dedo = e.touches.length === 1 && (visualViewport?.scale ?? 1) < 1.05 ? [e.touches[0].clientX, e.touches[0].clientY] : null }, { passive: true })
+  el.addEventListener('touchcancel', () => { dedo = null })
+  el.addEventListener('touchend', e => {
+    if (!dedo) return
+    const x = e.changedTouches[0].clientX - dedo[0], y = e.changedTouches[0].clientY - dedo[1]
+    dedo = null
+    if (Math.abs(x) > 60 && Math.abs(x) > Math.abs(y) * 2) girar()
+  })
+}
 
 const inicio = i => fotos.findIndex(f => f.dataset.r === fotos[i].dataset.r)
 const largo = i => fotos.filter(f => f.dataset.r === fotos[i].dataset.r).length
@@ -145,6 +186,7 @@ const mostrar = i => {
   const r = fotos[i]?.dataset.r, abierto = visor.open && r === cinta.dataset.r, lejos = Math.abs(i - actual) > 3
   if (!abierto) {
     actual = i
+    if (r !== raiz.dataset.rollo) girar(r)
     if (cinta.dataset.r !== r) {
       const n = inicio(i)
       tomas.forEach((t, k) => { t.firstChild.src ||= fotos[k].querySelector('img').src })
@@ -210,7 +252,7 @@ $('#cerrar').onclick = () => visor.close()
 visor.addEventListener('close', () => {
   parar()
   const f = fotos[actual]
-  history.replaceState(null, '', location.pathname + location.search)
+  history.replaceState(null, '', direccion())
   f.scrollIntoView({ block: 'center' })
   f.focus({ preventScroll: true })
 })
@@ -224,6 +266,7 @@ addEventListener('keydown', e => {
     else return
     e.preventDefault()
   } else if (e.target !== z) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); girar() }
     if (e.key === '+' || e.key === '=') zoom(+z.value + 1)
     else if (e.key === '-') zoom(+z.value - 1)
   }
@@ -232,6 +275,7 @@ const abrirDesdeUrl = () => {
   const m = location.hash.match(/^#\/([^/]+)\/(.+)$/)
   const i = m ? fotos.findIndex(f => f.dataset.c === m[1] && f.dataset.i === m[2]) : -1
   if (i >= 0) mostrar(i)
+  else if (location.hash === segundo && raiz.dataset.rollo !== '2') girar('2')
 }
 addEventListener('hashchange', abrirDesdeUrl)
 abrirDesdeUrl()

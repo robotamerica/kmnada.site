@@ -3,14 +3,14 @@
   "descripcion": "Fotos de la vida diaria y la clase trabajadora, arquitectura, rótulos fantasma y espectaculares vacíos.",
   "url": "https://kmnada.site",
   "rollos": [
-    {"primera": 100, "carpetas": [
+    {"primera": 100, "nombre": "a color", "carpetas": [
       {"dir": "las-calles", "nombre": "las calles"},
       {"dir": "los-mercados", "nombre": "los mercados"},
       {"dir": "en-rollo", "nombre": "en rollo"},
       {"dir": "las-fiestas", "nombre": "las fiestas"},
       {"dir": "anuncios-de-lo-que-vendra", "nombre": "anuncios de lo que vendrá"}
     ]},
-    {"primera": 200, "caja": ["bloques", "en blanco y negro"], "carpetas": [
+    {"primera": 200, "nombre": "en blanco y negro", "titulo": "bloques", "carpetas": [
       {"dir": "bloques-en-blanco-y-negro", "nombre": "bloques en blanco y negro"}
     ]}
   ],

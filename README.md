@@ -44,7 +44,7 @@ The words, the light table and the expiry date are in `sitio.json`, under `acerc
 
 ## The rolls
 
-`sitio.json` holds two rolls under `rollos`: colour from 100, black and white from 200. Each one opens on its own strip of film. A new folder joins the first roll. To put it in the second, list it there.
+`sitio.json` holds two rolls under `rollos`: colour from 100, black and white from 200. Each one is its own box, with its own front, sheet and back. Arrows, arrow keys or a swipe change the box. A new folder joins the first roll. To put it in the second, list it there.
 
 A photo opens on a strip of film. It runs sideways on wide screens and up and down on phones. Arrows, wheel, swipe or a click on the next frame move it. The widest zoom (W) is the contact sheet.
 
