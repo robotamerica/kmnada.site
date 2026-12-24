@@ -1,4 +1,4 @@
-import { readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises'
+import { mkdir, readFile, readdir, rename, rm, writeFile, stat } from 'node:fs/promises'
 import { spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -26,7 +26,7 @@ const buscar = q => {
   if (casi.length !== 1) salir(`No sé qué álbum es "${q}". Mira la lista con: fotos`)
   return { ...casi[0], ruta: path.join(repo, 'fotos', casi[0].dir) }
 }
-const listar = async ruta => (await readdir(ruta)).filter(esFoto).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
+const listar = async ruta => (await mkdir(ruta, { recursive: true }), await readdir(ruta)).filter(esFoto).sort((a, b) => a.localeCompare(b, 'es', { numeric: true }))
 const lugar = (t, max) => {
   const n = Number(t)
   if (!Number.isInteger(n) || n < 1 || n > max) salir(`El número va de 1 a ${max}.`)

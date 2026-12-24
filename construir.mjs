@@ -31,6 +31,11 @@ const conocidas = new Set(conf.rollos.flatMap(r => r.carpetas.map(c => c.dir)))
 for (const d of (await readdir('fotos', { withFileTypes: true })).filter(d => d.isDirectory() && !conocidas.has(d.name)))
   conf.rollos[0].carpetas.push({ dir: d.name, nombre: d.name.replace(/[-_]+/g, ' ') })
 
+const hayFotos = async dir => existsSync(path.join('fotos', dir)) && (await readdir(path.join('fotos', dir))).some(f => /\.(jpe?g|png|tiff?|webp|avif)$/i.test(f))
+const llenos = []
+for (const r of conf.rollos) for (const c of r.carpetas) if (!llenos.includes(r) && await hayFotos(c.dir)) llenos.push(r)
+conf.rollos = llenos
+
 const carpetas = [], conGps = []
 for (const [r, k, c] of conf.rollos.flatMap((r, j) => r.carpetas.map((c, k) => [j, k, c]))) {
   const dir = path.join('fotos', c.dir)

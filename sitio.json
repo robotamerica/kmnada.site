@@ -11,6 +11,9 @@
     ]},
     {"primera": 300, "titulo": "bloques", "nombre": "en blanco y negro", "pelicula": "BN 400", "carpetas": [
       {"dir": "bloques-en-blanco-y-negro", "nombre": "bloques en blanco y negro"}
+    ]},
+    {"primera": 400, "titulo": "la fiesta", "nombre": "todo el pueblo", "pelicula": "400", "carpetas": [
+      {"dir": "la-fiesta", "nombre": "la fiesta"}
     ]}
   ],
   "acerca": {

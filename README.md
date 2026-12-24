@@ -44,7 +44,7 @@ The words, the light table and the expiry date are in `sitio.json`, under `acerc
 
 ## The rolls
 
-`sitio.json` holds three rolls under `rollos`: the streets from 100, the markets from 200, the black and white blocks from 300. Each one is its own box, with its own colour, front, sheet and back. Arrows, arrow keys or a swipe change the box. Each roll tells a day, morning to night, in file name order. A new folder joins the first roll. To put it in another, list it there. Adding a fourth roll needs a colour for it (`.c4`) and a line for `data-rollo="4"` in `estilo.css`.
+`sitio.json` holds four rolls under `rollos`: the streets from 100, the markets from 200, the black and white blocks from 300, the fiesta from 400. A roll with no photos stays hidden. Each one is its own box, with its own colour, front, sheet and back. Arrows, arrow keys or a swipe change the box. Each roll tells a day, morning to night, in file name order. A new folder joins the first roll. To put it in another, list it there. Adding a fifth roll needs a colour for it (`.c5`) and a line for `data-rollo="5"` in `estilo.css`.
 
 A photo opens on a strip of film. It runs sideways on wide screens and up and down on phones. Arrows, wheel, swipe or a click on the next frame move it. The widest zoom (W) is the contact sheet.
 
