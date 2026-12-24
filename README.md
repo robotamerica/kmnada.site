@@ -37,3 +37,7 @@ Title and caption, camera, focal length, exposure and date, if they are in the f
 Colours: yellow orange #ffae42, its complement #4294ff, red and navy. Type: Fraunces and Archivo, with Jersey 10 for the date stamp (SIL OFL).
 
 Night mode follows the device until someone presses the button.
+
+## The back of the box
+
+The words, the light table and the expiry date are in `sitio.json`, under `acerca` and `dorso`. The photo count, the lot number and the barcode are made by the build. The barcode reads the site address.

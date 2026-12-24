@@ -88,11 +88,24 @@ for (const c of carpetas) {
 const portada = carpetas[0].fotos[0]
 await sharp(portada.origen).rotate().resize(1200, 630, { fit: 'cover' }).jpeg({ quality: 82 }).toFile(path.join(S, 'tarjeta.jpg'))
 const v = Date.now().toString(36)
+const barras = texto => {
+  const T = '212222222122222221121223121322131222122213122312132212221213221312231212112232122132122231113222123122123221223211221132221231213212223112312131311222321122321221312212322112322211212123212321232121111323131123131321112313132113132311211313231113231311112133112331132131113123113321133121313121211331231131213113213311213131311123311321331121312113312311332111314111221411431111111224111422121124121421141122141221112214112412122114122411142112142211241211221114413111241112134111111242121142121241114212124112124211411212421112421211212141214121412121111143111341131141114113114311411113411311113141114131311141411131211412211214211232'
+  const v = [104, ...[...texto].map(c => c.charCodeAt(0) - 32)]
+  v.push(v.reduce((s, n, k) => s + n * (k || 1), 0) % 103)
+  let x = 0, d = ''
+  for (const [k, n] of [...v.map(n => T.slice(n * 6, n * 6 + 6)), '2331112'].join('').split('').entries()) { if (k % 2 === 0) d += `M${x} 0h${n}v40h-${n}z`; x += +n }
+  return `<svg class="barras" viewBox="-10 0 ${x + 20} 40" preserveAspectRatio="none" aria-hidden="true"><path d="${d}"/></svg>`
+}
+const D = conf.dorso, sitioCorto = conf.url.replace(/^https?:\/\//, '')
 let html = await readFile('plantilla.html', 'utf8')
 const pon = {
   titulo: esc(conf.titulo), descripcion: esc(conf.descripcion), url: conf.url, v, hoja, total,
   carpetas: carpetas.map(c => `<a href="#${c.id}" data-c="${c.id}"><span>${c.num}</span> ${esc(c.nombre)}</a>`).join(''),
   es: conf.acerca.es.map(p => `<p>${esc(p)}</p>`).join(''), en: conf.acerca.en.map(p => `<p>${esc(p)}</p>`).join(''),
+  guia: esc(D.guia), pelicula: esc(D.pelicula), caduca: esc(D.caduca), barras: barras(sitioCorto), corto: esc(sitioCorto),
+  lote: `${carpetas[0].num}-${carpetas.at(-1).num}`,
+  luz: D.luz.map(([i, n, f]) => `<tr><td><svg aria-hidden="true"><use href="#i-${i}"/></svg></td><th scope="row">${esc(n)}</th><td>${esc(f)}</td></tr>`).join(''),
+  avisos: D.avisos.map(a => `<li>${esc(a)}</li>`).join(''),
   enlaces: conf.enlaces.map(e => `<a href="${e.url}">${esc(e.nombre)}</a>`).join('')
 }
 html = html.replace(/\{\{(\w+)\}\}/g, (_, k) => pon[k] ?? '')
