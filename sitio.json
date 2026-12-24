@@ -23,7 +23,7 @@
     "pelicula": "Película 400, a 1/500",
     "luz": [["sol", "sol", "f/16"], ["bruma", "sol con nubes", "f/11"], ["nube", "nublado", "f/8"], ["sombra", "sombra", "f/4"], ["luna", "noche", "suerte"]],
     "caduca": "12 1999",
-    "avisos": ["Caducó en 1999. Todavía sirve.", "Guárdese lejos del sol. Sáquese a la calle.", "Hecho en México. Sin rastreadores."]
+    "avisos": ["Hecho en México."]
   },
   "enlaces": [
     {"nombre": "instagram", "url": "https://www.instagram.com/km.nada.foto"},
