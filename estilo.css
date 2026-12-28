@@ -67,8 +67,8 @@
 }
 :root[data-rollo="2"][data-luz=noche]{--mesa:radial-gradient(closest-side,#ffe2ad,#f0c27c 70%,#c9964d)}
 :root[data-rollo="3"],.c3{
-  --desgaste:url(img/desgaste-3.webp);
-  --franja:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 60 36'%3E%3Cpath fill='%23f1ede4' d='M0 0h60v36H0z'/%3E%3Cpath fill='%238d8880' d='M2 2h26v9H2zM32 26h26v9H32zM47 14h13v9H47zM0 14h13v9H0z'/%3E%3Cpath fill='%231b1a19' d='M0 0h60v2H0zM0 11h60v3H0zM0 23h60v3H0zM0 35h60v1H0zM28 0h4v11h-4zM58 0h2v11h-2zM0 0h2v11H0zM13 12h4v12h-4zM43 12h4v12h-4zM28 24h4v12h-4zM58 24h2v12h-2zM0 24h2v12H0z'/%3E%3C/svg%3E");
+  --desgaste:url(img/desgaste-3.webp?2);
+  --franja:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 480 36'%3E%3Cpath fill='%233d3b38' d='M0 0h48v36h-48z'/%3E%3Cpath fill='%23625f5a' d='M48 0h48v36h-48z'/%3E%3Cpath fill='%238a867e' d='M96 0h48v36h-48z'/%3E%3Cpath fill='%23b0aba1' d='M144 0h48v36h-48z'/%3E%3Cpath fill='%23d3cec3' d='M192 0h48v36h-48z'/%3E%3Cpath fill='%23f1ede4' d='M240 0h48v36h-48z'/%3E%3Cpath fill='%23d3cec3' d='M288 0h48v36h-48z'/%3E%3Cpath fill='%23b0aba1' d='M336 0h48v36h-48z'/%3E%3Cpath fill='%238a867e' d='M384 0h48v36h-48z'/%3E%3Cpath fill='%23625f5a' d='M432 0h48v36h-48z'/%3E%3C/svg%3E");
   --alto:36px;
   --naranja:#f1ede4;
   --azul:#8d8880;
@@ -264,6 +264,7 @@ dialog::backdrop{background:var(--pelicula)}
 .cuadro b{font-weight:400;margin-right:.5rem}
 .camara{font-size:1.05rem;white-space:pre}
 .c2 .titulo{-webkit-mask-position:-250px -310px,-640px -420px;mask-position:-250px -310px,-640px -420px}
+.c3 .titulo{padding-bottom:.36em;margin-bottom:-.23em}
 .c3 .titulo{-webkit-mask-position:-430px -90px,-900px -160px;mask-position:-430px -90px,-900px -160px}
 .c4 .titulo{-webkit-mask-position:-120px -470px,-380px -700px;mask-position:-120px -470px,-380px -700px}
 @media (max-width:1180px){
@@ -285,7 +286,7 @@ dialog::backdrop{background:var(--pelicula)}
   :root{--e:.62}
   :root,.c1{--desgaste:url(img/desgaste-movil.webp);--alto:15px}
   :root[data-rollo="2"],.c2{--desgaste:url(img/desgaste-movil-2.webp);--alto:24px}
-  :root[data-rollo="3"],.c3{--desgaste:url(img/desgaste-movil-3.webp);--alto:24px}
+  :root[data-rollo="3"],.c3{--desgaste:url(img/desgaste-movil-3.webp?2);--alto:24px}
   :root[data-rollo="4"],.c4{--desgaste:url(img/desgaste-movil-4.webp);--alto:24px}
   html{scroll-padding-top:.5rem}
   body{display:flex;flex-direction:column;min-height:100dvh}
