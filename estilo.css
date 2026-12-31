@@ -324,4 +324,10 @@ dialog::backdrop{background:var(--pelicula)}
   .solapa{margin:0 1rem;display:grid;grid-template-columns:1fr 1fr;padding:1rem 1.2rem 1.4rem;font-size:1.4rem;justify-items:start}
 }
 @media (prefers-reduced-motion:reduce){.f img.lista,.toma img{transition:none}}
+#luz{flex:none}
+@media (max-width:374px){
+  .barra{font-size:1.1rem;gap:.15rem;padding-inline:.4rem}
+  .barra button{padding-inline:.3rem}
+  .zoom input{width:5rem}
+}
 @media print{.barra,dialog{display:none}}
